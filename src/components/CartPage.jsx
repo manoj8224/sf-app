@@ -214,7 +214,7 @@ const CartPage = ({ cart, apiToken, onUpdateQuantity, onRemove, onClearCart = ()
                       {item.name}
                     </h3>
                     <div className="cp-item-meta">
-                      <span className="cp-item-badge">{item.category?.toUpperCase()}</span>
+                      <span className="cp-item-badge">{(typeof item.category === 'string' ? item.category : (item.category?.name || '')).toUpperCase()}</span>
                       {item.selectedVariant && (
                         <span className="cp-item-variant">Quantity: {item.selectedVariant}</span>
                       )}

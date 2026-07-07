@@ -212,7 +212,7 @@ const Checkout = ({
                     <div>
                       <p className="summary-name">{item.name}</p>
                       <p className="summary-meta">
-                        {(item.category || "Artisanal").toUpperCase()}
+                        {(typeof item.category === 'string' ? item.category : (item.category?.name || "Artisanal")).toUpperCase()}
                       </p>
                     </div>
                     <div className="summary-price">

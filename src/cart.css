@@ -31,7 +31,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #868889;
+  color: #7C3225;
   padding: 8px;
   border-radius: 8px;
   transition: all 0.2s;
@@ -39,7 +39,7 @@
 
 .close-cart-btn:hover {
   background: #FEF8F0;
-  color: #000000;
+  color: #1AA60B;
 }
 
 .cart-items {
@@ -65,7 +65,7 @@
 }
 
 .cart-empty p {
-  color: #868889;
+  color: #6b5a52;
   margin-bottom: 24px;
   font-size: 1rem;
 }
@@ -114,14 +114,14 @@
 
 .cart-item-details h4 {
   margin: 0 0 4px 0;
-  color: #000000;
+  color: #7C3225;
   font-size: 1rem;
   font-weight: 600;
 }
 
 .cart-item-category {
   margin: 0 0 8px 0;
-  color: #868889;
+  color: #6b5a52;
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -163,7 +163,7 @@
 
 .quantity {
   font-weight: 600;
-  color: #000000;
+  color: #7C3225;
   min-width: 20px;
   text-align: center;
 }
@@ -203,7 +203,7 @@
   margin-bottom: 20px;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #000000;
+  color: #7C3225;
 }
 
 .total-amount {
@@ -313,7 +313,7 @@
 }
 
 .cp-empty-card p {
-  color: #868889;
+  color: #6b5a52;
   font-size: 0.95rem;
   margin-bottom: 28px;
   line-height: 1.6;
@@ -355,7 +355,7 @@
 
 .cp-ship-text {
   font-size: 0.88rem;
-  color: #868889;
+  color: #6b5a52;
   margin-bottom: 10px;
 }
 
@@ -475,7 +475,7 @@
 
 .cp-item-variant {
   font-size: 0.8rem;
-  color: #868889;
+  color: #6b5a52;
   font-weight: 600;
 }
 
@@ -495,7 +495,7 @@
 .cp-item-mrp {
   margin: 0;
   font-size: 0.82rem;
-  color: #868889;
+  color: #8f6a5f;
   text-decoration: line-through;
   font-weight: 600;
 }
@@ -521,7 +521,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #868889;
+  color: #7C3225;
   padding: 2px;
   display: flex;
   align-items: center;
@@ -531,7 +531,7 @@
   font-weight: 700;
   min-width: 18px;
   text-align: center;
-  color: #000000;
+  color: #7C3225;
 }
 
 .cp-item-total {
@@ -545,7 +545,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #868889;
+  color: #7C3225;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -581,7 +581,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.93rem;
-  color: #868889;
+  color: #6b5a52;
   margin-bottom: 14px;
 }
 
@@ -646,7 +646,7 @@
   padding: 10px 6px;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #868889;
+  color: #7C3225;
   letter-spacing: 0.04em;
 }
 
@@ -743,7 +743,7 @@
 
 .cp-coupon-desc {
   font-size: 0.75rem;
-  color: #868889;
+  color: #6b5a52;
   margin: 0;
 }
 
@@ -778,7 +778,7 @@
 }
 
 .cp-coupon-input::placeholder {
-  color: #868889;
+  color: #8f6a5f;
 }
 
 .cp-coupon-apply-btn {
@@ -820,7 +820,7 @@
 
 .cp-coupon-helper {
   font-size: 0.82rem;
-  color: #868889;
+  color: #6b5a52;
   margin: 2px 0;
 }
 

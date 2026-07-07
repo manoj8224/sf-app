@@ -25,8 +25,10 @@ import {
   Heart,
   Menu,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import LandingPage from "./components/LandingPage";
 import ProductsPage from "./components/ProductsPage";
+import CollectionPage from "./components/CollectionPage";
 import ProductDetails from "./components/ProductDetails";
 import Cart from "./components/Cart";
 import CartPage from "./components/CartPage";
@@ -1308,6 +1310,11 @@ function mergeOrdersByIdPreferExistingOrders(primaryOrders, fallbackOrders) {
 }
 
 function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [currentCollection, setCurrentCollection] = useState("");
+  const [previousPage, setPreviousPage] = useState("products");
+
     // Landing banner availability (default false so layout starts correctly if no banners)
     const [landingHasBanners, setLandingHasBanners] = useState(false);
     const handleBannerAvailabilityChange = useCallback((hasBanners) => {
@@ -1329,6 +1336,37 @@ function App() {
     }
   });
   const [activeCategory, setActiveCategory] = useState("All");
+
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === "/products" || path === "/products/") {
+      setCurrentPage("products");
+    } else if (path.startsWith("/products/")) {
+      const colName = path.replace(/^\/products\//, "").replace(/\/$/, "").toLowerCase();
+      if (["honey", "ghee", "chikki"].includes(colName)) {
+        setCurrentCollection(colName);
+        setCurrentPage("collection");
+      } else {
+        setCurrentPage("products");
+      }
+    } else if (path === "/" || path === "/landing" || path === "/landing/") {
+      setCurrentPage("landing");
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const path = location.pathname;
+    if (currentPage === "products" && path !== "/products" && path !== "/products/") {
+      navigate("/products");
+    } else if (currentPage === "collection" && currentCollection) {
+      const expectedPath = `/products/${currentCollection}`;
+      if (path !== expectedPath) {
+        navigate(expectedPath);
+      }
+    } else if (currentPage === "landing" && path !== "/" && path !== "/landing" && path !== "/landing/") {
+      navigate("/");
+    }
+  }, [currentPage, currentCollection, location.pathname, navigate]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [cart, setCart] = useState(() => {
     try {
@@ -1434,6 +1472,21 @@ function App() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState(["All"]);
   const [preferredVariantId, setPreferredVariantId] = useState(null);
+
+  const isHiddenCategory = (cat) => {
+    const normalized = String(cat || "").trim().toLowerCase();
+    return ["gheee", "honey", "cricketer"].includes(normalized);
+  };
+
+  const getCategoryDisplayName = (cat) => {
+    const normalized = String(cat || "").trim().toLowerCase();
+    if (normalized === "carbs") return "Honey";
+    if (normalized === "busicuits" || normalized === "biscuits" || normalized === "biscuit") return "Ghee";
+    return cat;
+  };
+
+  const visibleCategories = categories.filter((cat) => cat === "All" || !isHiddenCategory(cat));
+
 
   const refreshCatalog = useCallback(async () => {
     try {
@@ -2765,6 +2818,8 @@ function App() {
     }
     
     setSelectedProduct(enrichedProduct);
+    // Remember where we came from so "Back" returns to the right page
+    setPreviousPage(currentPage);
     try {
       localStorage.setItem("svasthya_selected_product", JSON.stringify(enrichedProduct));
     } catch (e) {
@@ -3941,34 +3996,19 @@ function App() {
               Home
             </a>
 
-            <div className="nav-dropdown">
-              <a
-                href="#"
-                className={`nav-link ${["products", "details"].includes(currentPage) ? "active" : ""}`}
-                aria-current={["products", "details"].includes(currentPage) ? "page" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setCurrentPage("products");
-                  setActiveCategory("All");
-                }}
-              >
-                Products <ChevronDown size={14} />
-              </a>
-              <div className="dropdown-content">
-                {categories.map((cat) => (
-                  <a 
-                    key={cat} 
-                    href="#" 
-                    onClick={(e) => { 
-                      e.preventDefault(); 
-                      handleNavigateToProducts(cat); 
-                    }}
-                  >
-                    {cat === "All" ? "All Products" : cat}
-                  </a>
-                ))}
-              </div>
-            </div>
+            <a
+              href="#"
+              className={`nav-link ${["products", "details"].includes(currentPage) ? "active" : ""}`}
+              aria-current={["products", "details"].includes(currentPage) ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentPage("products");
+                setActiveCategory("All");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              Products
+            </a>
 
             <a
               href="#"
@@ -4135,21 +4175,16 @@ function App() {
                 Home
               </a>
               <div className="mobile-nav-divider" />
-              <span className="mobile-nav-section-label">Products</span>
-              {categories.map((cat) => (
-                <a 
-                  key={cat} 
-                  href="#" 
-                  className="mobile-nav-link mobile-nav-sub"
-                  onClick={(e) => { 
-                    e.preventDefault(); 
-                    handleNavigateToProducts(cat); 
-                    closeMobileMenu(); 
-                  }}
-                >
-                  {cat === "All" ? "All Products" : cat}
-                </a>
-              ))}
+              <a href="#" className={`mobile-nav-link ${["products", "details"].includes(currentPage) ? "active" : ""}`}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  setCurrentPage("products");
+                  setActiveCategory("All"); 
+                  closeMobileMenu(); 
+                  window.scrollTo({ top: 0, behavior: "smooth" }); 
+                }}>
+                Products
+              </a>
               <div className="mobile-nav-divider" />
               <a href="#" className={`mobile-nav-link ${currentPage === "ourStory" ? "active" : ""}`}
                 onClick={(e) => { e.preventDefault(); setCurrentPage("ourStory"); closeMobileMenu(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
@@ -4192,18 +4227,24 @@ function App() {
           )}
           {currentPage === "products" && (
             <ProductsPage
-              activeCategory={activeCategory}
-              setActiveCategory={setActiveCategory}
-              onViewProduct={handleViewProduct}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              wishlist={wishlist}
-              onToggleWishlist={toggleWishlist}
+              onSelectCollection={(colId) => {
+                setCurrentCollection(colId);
+                setCurrentPage("collection");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          )}
+
+          {currentPage === "collection" && (
+            <CollectionPage
+              collectionName={currentCollection}
               products={products}
-              categories={categories}
-              cart={cart}
+              onViewProduct={handleViewProduct}
               onAddToCart={addToCart}
-              onUpdateQuantity={updateQuantity}
+              onContinueShopping={() => {
+                setCurrentPage("products");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
             />
           )}
           {currentPage === "details" && selectedProduct && (
@@ -4215,7 +4256,10 @@ function App() {
               wishlist={wishlist}
               preferredVariantId={preferredVariantId}
               onViewProduct={handleViewProduct}
-              onBack={() => setCurrentPage("products")}
+              onBack={() => {
+                setCurrentPage(previousPage || "products");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
               onAddToCart={addToCart}
               onGoToCart={() => { setCurrentPage("cartPage"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               onToggleWishlist={toggleWishlist}

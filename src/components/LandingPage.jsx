@@ -206,40 +206,6 @@ const LandingPage = ({ onNavigateToProducts, scrollToSection, onNavigateToOurSto
       </section>
 
       {/* Benefits Section */}
-      <section className="benefits-section text-center">
-        <h2 className="section-title-brown lp-anim lp-fade-up">Natural Benefits</h2>
-        <div className="landing-title-divider">
-          <span className="diamond"></span>
-        </div>
-
-        <div className="benefits-grid">
-          <div className="benefit-item lp-anim lp-fade-up lp-delay-1">
-            <div className="benefit-icon">
-              <Leaf size={24} color="#FFF" />
-            </div>
-            <p>100% Natural</p>
-          </div>
-          <div className="benefit-item lp-anim lp-fade-up lp-delay-2">
-            <div className="benefit-icon">
-              <ShieldCheck size={24} color="#FFF" />
-            </div>
-            <p>No Chemicals</p>
-          </div>
-          <div className="benefit-item lp-anim lp-fade-up lp-delay-3">
-            <div className="benefit-icon">
-              <Zap size={24} color="#FFF" />
-            </div>
-            <p>Traditional</p>
-          </div>
-          <div className="benefit-item lp-anim lp-fade-up lp-delay-4">
-            <div className="benefit-icon">
-              <CheckCircle size={24} color="#FFF" />
-            </div>
-            <p>Quality Tested</p>
-          </div>
-        </div>
-      </section>
-
       {/* Promise Section */}
       <section id="why-svasthya" className="promise-section brown-bg">
         <div className="promise-content lp-anim lp-fade-left">
@@ -293,7 +259,7 @@ const LandingPage = ({ onNavigateToProducts, scrollToSection, onNavigateToOurSto
           <div className="story-features lp-anim lp-fade-up lp-delay-1">
             <div className="story-feature">
               <div className="story-feature-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7C3225" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <img src="/farmer_icon.png" alt="Local Farmer" style={{width: '64px', height: '64px', objectFit: 'contain'}} />
               </div>
               <h4>Local Farmers</h4>
               <p>Supporting our farming community</p>
@@ -303,7 +269,7 @@ const LandingPage = ({ onNavigateToProducts, scrollToSection, onNavigateToOurSto
 
             <div className="story-feature">
               <div className="story-feature-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7C3225" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-book-open"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <img src="/recipe_book_icon.png" alt="Traditional Recipes" style={{width: '64px', height: '64px', objectFit: 'contain'}} />
               </div>
               <h4>Traditional Recipes</h4>
               <p>Time-tested methods passed down</p>
@@ -313,7 +279,7 @@ const LandingPage = ({ onNavigateToProducts, scrollToSection, onNavigateToOurSto
 
             <div className="story-feature">
               <div className="story-feature-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7C3225" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-flask-conical"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+                <img src="/handpicked_icon.png" alt="Handpicked Ingredients" style={{width: '64px', height: '64px', objectFit: 'contain'}} />
               </div>
               <h4>Handpicked Ingredients</h4>
               <p>Carefully selected for purity</p>
@@ -323,7 +289,7 @@ const LandingPage = ({ onNavigateToProducts, scrollToSection, onNavigateToOurSto
 
             <div className="story-feature">
               <div className="story-feature-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b8e23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-leaf"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <img src="/natural_icon.png" alt="100% Natural" style={{width: '64px', height: '64px', objectFit: 'contain'}} />
               </div>
               <h4>100% Natural</h4>
               <p>Nothing artificial, only nature</p>

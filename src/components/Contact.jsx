@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { Headphones, Leaf, Mail, MapPin, Pencil, Phone, Send, Tag, User, Clock, Package, RefreshCcw, MessageCircle } from "lucide-react";
 import { submitSupport } from "../api";
 
 const ImageWithLoader = ({ src, alt, className }) => {
@@ -19,6 +19,7 @@ const ImageWithLoader = ({ src, alt, className }) => {
 };
 
 const Contact = ({ onShowToast, apiToken, scrollTarget = null, onDidScrollToTarget = () => { } }) => {
+  const pageRef = useRef(null);
   const messageSectionRef = useRef(null);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -105,41 +106,59 @@ const Contact = ({ onShowToast, apiToken, scrollTarget = null, onDidScrollToTarg
     return () => cancelAnimationFrame(raf1);
   }, [scrollTarget, onDidScrollToTarget]);
 
+  useEffect(() => {
+    const el = pageRef.current;
+    if (!el) return;
+
+    const targets = el.querySelectorAll('.lp-anim');
+    if (!targets.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('lp-visible');
+          } else {
+            entry.target.classList.remove('lp-visible');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="contact-page">
-      {/* Hero Section */}
+    <div className="contact-page" ref={pageRef}>
       <section className="contact-hero-section">
-        {/* Palm Leaves Decorations */}
-        <div className="palm-decoration palm-left">
-          <ImageWithLoader src="/corner-palm-leaves.png" alt="Palm leaf decoration" />
-        </div>
-        <div className="palm-decoration palm-right">
-          <ImageWithLoader src="/corner-palm-leaves.png" alt="Palm leaf decoration" />
-        </div>
+        <img className="contact-corner-leaves contact-corner-leaves-left" src="/corner-palm-leaves.png" alt="" aria-hidden="true" />
+        <img className="contact-corner-leaves contact-corner-leaves-right" src="/corner-palm-leaves.png" alt="" aria-hidden="true" />
+        <div className="contact-hero-grid">
+          <div className="contact-hero-copy lp-anim lp-fade-left">
+            <div className="contact-hero-topline">
+              <span className="hero-label-divider" />
+              <span className="contact-hero-label">LET'S CONNECT</span>
+              <span className="hero-label-divider" />
+            </div>
+            <h1 className="contact-hero-title">Get in Touch</h1>
+            <p className="hero-highlight">We'd love to hear from you.</p>
+            <p className="contact-hero-subtitle">
+              Whether you have a question about our products, orders, or just want to say hello.
+              Our team is always happy to help!
+            </p>
 
-        <div className="contact-hero-content">
-          <h1 className="contact-hero-title">Get in Touch</h1>
-          
-          <div className="hero-divider">
-            <span className="diamond-divider"></span>
           </div>
-
-          <p className="hero-highlight">We'd love to hear from you.</p>
-          <p className="contact-hero-subtitle">
-            Whether you have a question about our products, orders, or just want to say hello.
-          </p>
-          
-          <div className="contact-hero-illustration">
-            <ImageWithLoader src="/contact-scroll-illustration.png" alt="Contact scroll illustration" />
+          <div className="contact-hero-illustration lp-anim lp-fade-right">
+            <ImageWithLoader src="/contact-scroll-illustration.png" alt="Contact illustration" />
           </div>
         </div>
       </section>
 
-      {/* Main Content: Info and Form */}
       <section className="contact-main-section">
         <div className="contact-container">
-          {/* Left: Contact Info Card */}
-          <div className="contact-info-brown-card">
+          <div className="contact-info-brown-card lp-anim lp-fade-up lp-delay-2">
             <h2>Contact Information</h2>
             
             <div className="info-item">
@@ -175,59 +194,63 @@ const Contact = ({ onShowToast, apiToken, scrollTarget = null, onDidScrollToTarg
             </div>
           </div>
 
-          {/* Right: Message Form */}
-          <div className="contact-form-white-card" ref={messageSectionRef} id="contact-send-message">
+          <div className="contact-form-white-card lp-anim lp-fade-up lp-delay-3" ref={messageSectionRef} id="contact-send-message">
             <h2>Send us a Message</h2>
             
             <form onSubmit={handleSubmit} className="contact-form-refined">
-              <div className="form-group-refined">
-                <label htmlFor="firstName">Name</label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  placeholder="Dinesh"
-                  required
-                />
-              </div>
-
-              <div className="form-group-refined">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Dinesh@gmail.com"
-                  required
-                />
+              <div className="form-row-refined">
+                <div className="form-group-refined">
+                  <label htmlFor="firstName">Name</label>
+                  <User size={16} aria-hidden="true" />
+                  <input
+                    type="text"
+                    id="firstName"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    placeholder="Name"
+                    required
+                  />
+                </div>
+                <div className="form-group-refined">
+                  <label htmlFor="email">Email</label>
+                  <Mail size={16} aria-hidden="true" />
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email"
+                    required
+                  />
+                </div>
               </div>
 
               <div className="form-group-refined">
                 <label htmlFor="subject">Subject</label>
+                <Tag size={16} aria-hidden="true" />
                 <input
                   type="text"
                   id="subject"
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="hello example...good ...."
+                  placeholder="Subject"
                   required
                 />
               </div>
 
               <div className="form-group-refined">
                 <label htmlFor="message">Message</label>
+                <Pencil size={16} aria-hidden="true" />
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="How can we help you?"
-                  rows="4"
+                  rows="6"
                   required
                 ></textarea>
               </div>
@@ -236,6 +259,48 @@ const Contact = ({ onShowToast, apiToken, scrollTarget = null, onDidScrollToTarg
                 <Send size={18} className="send-icon" /> {isSubmitting ? "Sending..." : "Send Message"}
               </button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      <section className="contact-help-section lp-anim lp-fade-up lp-delay-4">
+        <div className="contact-help-container">
+          <div className="contact-help-title-row">
+            <h2>Still have questions?</h2>
+          </div>
+          <div className="contact-help-grid">
+            <a href="#" className="contact-help-card">
+              <span className="help-card-icon"><Package size={24} /></span>
+              <div className="help-card-content">
+                <h3>Orders & Shipping</h3>
+                <p>Track orders, delivery times, shipping info</p>
+              </div>
+              <span className="help-card-arrow">→</span>
+            </a>
+            <a href="#" className="contact-help-card">
+              <span className="help-card-icon"><RefreshCcw size={24} /></span>
+              <div className="help-card-content">
+                <h3>Returns & Refunds</h3>
+                <p>Easy returns, refund policy & process</p>
+              </div>
+              <span className="help-card-arrow">→</span>
+            </a>
+            <a href="#" className="contact-help-card">
+              <span className="help-card-icon"><Leaf size={24} /></span>
+              <div className="help-card-content">
+                <h3>Product Queries</h3>
+                <p>Ingredients, benefits and product info</p>
+              </div>
+              <span className="help-card-arrow">→</span>
+            </a>
+            <a href="#" className="contact-help-card">
+              <span className="help-card-icon"><MessageCircle size={24} /></span>
+              <div className="help-card-content">
+                <h3>General Help</h3>
+                <p>Any other questions? We're here for you</p>
+              </div>
+              <span className="help-card-arrow">→</span>
+            </a>
           </div>
         </div>
       </section>

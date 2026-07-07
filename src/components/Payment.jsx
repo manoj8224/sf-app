@@ -265,7 +265,7 @@ const Payment = ({
                                         <div>
                                             <p className="summary-name">{item.name}</p>
                                             <p className="summary-meta">
-                                                {(item.category || "").toString().toUpperCase() || "ARTISANAL"}
+                                                {(typeof item.category === 'string' ? item.category : (item.category?.name || "ARTISANAL")).toUpperCase()}
                                             </p>
                                         </div>
                                         <div className="summary-price">

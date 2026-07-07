@@ -676,7 +676,7 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
                             </div>
                             <div className="p-mini-content">
                                 <h4 className="p-mini-name">{p.name}</h4>
-                                <span className="p-mini-cat">{p.category.toUpperCase()}</span>
+                                <span className="p-mini-cat">{(typeof p.category === 'string' ? p.category : (p.category?.name || '')).toUpperCase()}</span>
                                 <div className="p-mini-bottom">
                                     <div className="p-mini-price-wrapper">
                                         <span className="p-mini-price">₹{p.price}</span>
