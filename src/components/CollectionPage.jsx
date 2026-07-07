@@ -12,7 +12,7 @@ const COLLECTION_CONFIGS = {
     accentColor: "#C8860A",
     emoji: "🍯",
     // API categories that map to honey
-    aliases: ["honey", "honeys", "carbs"],
+    aliases: ["honey", "honeys", "Honey"],
   },
   ghee: {
     title: "Ghee Collection",
@@ -38,6 +38,19 @@ const COLLECTION_CONFIGS = {
 const getCollectionConfig = (collectionName) => {
   const normalized = normalizeCollectionName(collectionName);
   return COLLECTION_CONFIGS[normalized] || COLLECTION_CONFIGS.honey;
+};
+
+const getProductCategoryLabel = (product, fallback) => {
+  const rawCategory =
+    typeof product?.category === "string"
+      ? product.category
+      : product?.category?.name;
+  const normalized = normalizeCollectionName(rawCategory);
+
+  if (normalized === "carbs") return "Honey";
+  if (normalized === "busicuits" || normalized === "biscuits" || normalized === "biscuit") return "Ghee";
+
+  return rawCategory || fallback;
 };
 
 const CollectionPage = ({
@@ -107,7 +120,7 @@ const CollectionPage = ({
                 <div className="flex flex-1 flex-col p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <span className="rounded-full bg-[#f8efe8] px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#7C3225]">
-                      {(typeof product.category === "string" ? product.category : (product.category?.name || config.badge))}
+                      {getProductCategoryLabel(product, config.badge)}
                     </span>
                     <span className="text-sm font-medium text-[#7C3225]">₹{product.price || 0}</span>
                   </div>

@@ -4536,7 +4536,9 @@ function App() {
               onViewItem={handleViewCartItem}
             />
           )}
-          {currentPage === "ourStory" && <OurStory />}
+          {currentPage === "ourStory" && (
+            <OurStory onNavigateToProducts={handleNavigateToProducts} />
+          )}
           {currentPage === "contact" && (
             <Contact
               onShowToast={showToast}

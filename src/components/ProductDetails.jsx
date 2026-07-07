@@ -24,6 +24,16 @@ const CheckCircle = ({ size, color }) => (
     </svg>
 );
 
+const getCategoryLabel = (category, fallback = "Product") => {
+    const rawCategory = typeof category === "string" ? category : category?.name;
+    const normalized = String(rawCategory || "").trim().toLowerCase();
+
+    if (normalized === "carbs") return "Honey";
+    if (normalized === "busicuits" || normalized === "biscuits" || normalized === "biscuit") return "Ghee";
+
+    return rawCategory || fallback;
+};
+
 // Determine if a product should be treated as completely out of stock
 const isProductOutOfStock = (product) => {
   const variants = Array.isArray(product.variants) ? product.variants : [];
@@ -464,7 +474,7 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
             {/* Breadcrumb / Back button */}
             <div className="pd-breadcrumb">
                 <button onClick={onBack} className="back-btn">
-                    <ChevronLeft size={18} /> Back to {typeof product.category === 'string' ? product.category : (product.category?.name || 'Products')}
+                    <ChevronLeft size={18} /> Back to {getCategoryLabel(product.category, "Products")}
                 </button>
             </div>
 
@@ -493,7 +503,7 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
                 {/* Right: Product Info */}
                 <div className="pd-info">
                     <div className="pd-header">
-                        <span className="pd-cat-label">{(typeof product.category === 'string' ? product.category : (product.category?.name || 'Product')).toUpperCase()}</span>
+                        <span className="pd-cat-label">{getCategoryLabel(product.category).toUpperCase()}</span>
                         <div className="pd-actions">
                             <Heart
                                 size={20}
@@ -676,7 +686,7 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
                             </div>
                             <div className="p-mini-content">
                                 <h4 className="p-mini-name">{p.name}</h4>
-                                <span className="p-mini-cat">{(typeof p.category === 'string' ? p.category : (p.category?.name || '')).toUpperCase()}</span>
+                                <span className="p-mini-cat">{getCategoryLabel(p.category, "").toUpperCase()}</span>
                                 <div className="p-mini-bottom">
                                     <div className="p-mini-price-wrapper">
                                         <span className="p-mini-price">₹{p.price}</span>
