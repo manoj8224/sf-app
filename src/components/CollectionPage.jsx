@@ -1,5 +1,5 @@
-import React from "react";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import React, { useState } from "react";
+import { ChevronRight } from "lucide-react";
 
 const normalizeCollectionName = (value = "") => String(value || "").trim().toLowerCase();
 
@@ -53,6 +53,43 @@ const getProductCategoryLabel = (product, fallback) => {
   return rawCategory || fallback;
 };
 
+const getProductVariantLabel = (product) => {
+  const variant = product?.selectedVariant || product?.variants?.[0];
+  return variant?.variantName || variant?.name || variant?.label || product?.variantName || "";
+};
+
+const getVariantId = (variant) => String(variant?.id || variant?.variantId || variant?.variant_id || variant?.label || "");
+
+const getVariantLabel = (variant) => variant?.variantName || variant?.name || variant?.label || "Standard";
+
+const getVariantSizeValue = (variant) => {
+  const label = getVariantLabel(variant).toLowerCase();
+  const match = label.match(/(\d+(?:\.\d+)?)\s*(kg|g|ltr|liter|litre|l|ml)\b/);
+
+  if (!match) return Number.POSITIVE_INFINITY;
+
+  const value = Number(match[1]);
+  const unit = match[2];
+
+  if (unit === "kg") return value * 1000;
+  if (unit === "ltr" || unit === "liter" || unit === "litre" || unit === "l") return value * 1000;
+  return value;
+};
+
+const sortVariantsBySize = (variants) =>
+  [...variants].sort((a, b) => {
+    const sizeDiff = getVariantSizeValue(a) - getVariantSizeValue(b);
+    if (sizeDiff !== 0) return sizeDiff;
+    return (a?.price || 0) - (b?.price || 0);
+  });
+
+const getVariantImage = (variant) =>
+  variant?.images?.[0]?.imageUrl ||
+  variant?.images?.[0]?.url ||
+  variant?.imageUrl ||
+  variant?.image ||
+  "";
+
 const CollectionPage = ({
   collectionName,
   products = [],
@@ -61,6 +98,7 @@ const CollectionPage = ({
   onContinueShopping,
 }) => {
   const config = getCollectionConfig(collectionName);
+  const [selectedVariantIds, setSelectedVariantIds] = useState({});
 
   const filteredProducts = (Array.isArray(products) ? products : []).filter((product) => {
     const rawCat = product?.category || product?.categoryName || "";
@@ -106,61 +144,120 @@ const CollectionPage = ({
             <p className="mt-2 text-sm text-[#6b5b4f]">Please check back soon for fresh arrivals.</p>
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {filteredProducts.map((product) => (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {filteredProducts.map((product) => {
+              const variants = sortVariantsBySize(Array.isArray(product.variants) ? product.variants : []);
+              const selectedVariant =
+                variants.find((variant) => getVariantId(variant) === selectedVariantIds[product.id]) ||
+                product.selectedVariant ||
+                variants[0] ||
+                null;
+              const selectedVariantId = getVariantId(selectedVariant);
+              const displayImage = product.img || product.image || getVariantImage(selectedVariant || variants[0]) || "/wild_honey.png";
+              const displayPrice = selectedVariant?.price || product.price || 0;
+              const strikedPrice = selectedVariant?.mrp || product.mrp || displayPrice * 1.2;
+              const isUnavailable =
+                product.isActive === false ||
+                product.availabilityStatus === "OUT_OF_STOCK" ||
+                selectedVariant?.availabilityStatus === "OUT_OF_STOCK";
+              const productWithVariant = { ...product, selectedVariant };
+
+              return (
               <article
                 key={product.id}
-                className="group flex h-full min-h-[560px] flex-col overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/80 shadow-[0_16px_50px_rgba(124,50,37,0.08)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(124,50,37,0.16)]"
+                tabIndex={0}
+                role="link"
+                onClick={() => onViewProduct && onViewProduct(productWithVariant)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onViewProduct && onViewProduct(productWithVariant);
+                  }
+                }}
+                className="group flex h-full min-h-[420px] cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/80 shadow-[0_12px_34px_rgba(124,50,37,0.08)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_46px_rgba(124,50,37,0.15)] focus:outline-none focus:ring-2 focus:ring-[#7C3225] focus:ring-offset-2"
               >
                 <img
-                  src={product.img || product.image || "/wild_honey.png"}
+                  src={displayImage}
                   alt={product.name}
-                  className="h-64 w-full object-contain object-center p-4"
+                  className="h-44 w-full object-contain object-center p-3"
                 />
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <span className="rounded-full bg-[#f8efe8] px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#7C3225]">
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#f8efe8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7C3225]">
                       {getProductCategoryLabel(product, config.badge)}
                     </span>
-                    <span className="text-sm font-medium text-[#7C3225]">₹{product.price || 0}</span>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-[#2f241f]">{product.name}</h3>
-                  <p className="collection-card-desc mt-3 text-sm leading-6 text-[#6b5b4f]">{product.desc || "Naturally sourced and lovingly prepared for your home."}</p>
+                  <h3 className="text-base font-semibold leading-snug text-[#2f241f]">{product.name}</h3>
 
-                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-                    <button
-                      type="button"
-                      className={`pd-add-to-cart ${(product.isActive === false || product.availabilityStatus === "OUT_OF_STOCK") ? "out-of-stock" : ""}`}
+                  <div className="mt-auto pt-4">
+                    {variants.length > 0 ? (
+                      <div className="mb-3 grid grid-cols-2 gap-2">
+                        {variants.map((variant) => {
+                          const variantId = getVariantId(variant);
+                          const isSelected = variantId === selectedVariantId;
+
+                          return (
+                            <button
+                              key={variantId || getVariantLabel(variant)}
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setSelectedVariantIds((prev) => ({
+                                  ...prev,
+                                  [product.id]: variantId,
+                                }));
+                              }}
+                              className={`min-h-9 rounded-md border px-2 py-1.5 text-center text-xs font-semibold leading-tight transition-colors ${
+                                isSelected
+                                  ? "border-[#7C3225] bg-[#7C3225] text-white"
+                                  : "border-[#ead7c8] bg-[#fffaf6] text-[#7C3225] hover:border-[#7C3225]"
+                              }`}
+                            >
+                              {getVariantLabel(variant)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : getProductVariantLabel(product) ? (
+                      <p className="mb-3 text-xs font-medium leading-5 text-[#6b5b4f]">
+                        {getProductVariantLabel(product)}
+                      </p>
+                    ) : null}
+
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-col items-start leading-none">
+                        <span className="text-xl font-bold text-[#7C3225]">&#8377;{Math.round(displayPrice)}</span>
+                        <span className="mt-1 text-sm font-semibold text-[#9a8a7e] line-through">
+                          &#8377;{Math.round(strikedPrice)}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className={`pd-add-to-cart min-w-20 justify-center px-4 py-2 text-xs ${isUnavailable ? "out-of-stock" : ""}`}
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (product.isActive === false || product.availabilityStatus === "OUT_OF_STOCK") return;
+                        if (isUnavailable) return;
                         if (onAddToCart) {
-                          onAddToCart(product, product.selectedVariant || product.variants?.[0], 1);
+                          onAddToCart(productWithVariant, selectedVariant, 1);
                         }
                       }}
-                      disabled={product.isActive === false || product.availabilityStatus === "OUT_OF_STOCK"}
-                      style={(product.isActive === false || product.availabilityStatus === "OUT_OF_STOCK") ? { backgroundColor: "#888", cursor: "not-allowed" } : {}}
+                      disabled={isUnavailable}
+                      style={isUnavailable ? { backgroundColor: "#888", cursor: "not-allowed" } : {}}
                     >
                       {product.isActive === false
                         ? "NOT AVAILABLE"
-                        : product.availabilityStatus === "OUT_OF_STOCK"
+                        : isUnavailable
                           ? "OUT OF STOCK"
-                          : "ADD TO CART"} <ChevronRight size={18} />
+                          : "ADD"} <ChevronRight size={18} />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onViewProduct(product)}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#7C3225] transition-colors duration-200 group-hover:text-[#5c2418]"
-                    >
-                      View details
-                      <ArrowRight size={15} />
-                    </button>
+                    </div>
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

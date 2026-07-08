@@ -65,7 +65,6 @@ export default function CollectionsSelectionPage() {
         </h1>
         <div className="mx-auto mt-4 h-px w-16 bg-[#F5C97A] opacity-60" />
         <p className="mx-auto mt-5 max-w-xl text-base text-white/75 leading-relaxed">
-          Explore our range of premium, naturally sourced products — each collection curated with purity and care.
         </p>
       </div>
 
