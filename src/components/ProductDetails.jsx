@@ -559,7 +559,6 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
                                         disabled={v.availabilityStatus === 'OUT_OF_STOCK'}
                                     >
                                         <div className="variant-name">{v.label}</div>
-                                        <div className="variant-price">₹{v.price}</div>
                                         <div className="variant-stock">
                                             {v.availabilityStatus === 'OUT_OF_STOCK' ? 'Out of Stock' : 
                                              v.availabilityStatus === 'LOW_STOCK' ? `Only ${v.stockQuantity} left` : 
@@ -605,7 +604,7 @@ const ProductDetails = ({ product, products = [], cart, wishlist, onBack, onView
                                 ? "NOT AVAILABLE"
                                 : (effectiveAvailability === 'OUT_OF_STOCK')
                                 ? "OUT OF STOCK"
-                                : (isAdded ? "ADDED TO CART" : "ADD TO CART")} {isAdded && product.isActive !== false && effectiveAvailability !== 'OUT_OF_STOCK' ? <CheckCircle size={18} color="#FFF" /> : <ChevronRight size={18} />}
+                                : (isAdded ? "ADDED" : "ADD")} {isAdded && product.isActive !== false && effectiveAvailability !== 'OUT_OF_STOCK' ? <CheckCircle size={18} color="#FFF" /> : <ChevronRight size={18} />}
                         </button>
                     </div>
 

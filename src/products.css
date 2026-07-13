@@ -536,8 +536,8 @@
 
 .variant-btn.active {
     border-color: #7C3225;
-    background-color: #7C3225;
-    color: #FFF;
+    background-color: rgba(124, 50, 37, 0.1);
+    color: #7C3225;
 }
 
 .variant-btn:disabled {
@@ -565,11 +565,11 @@
 }
 
 .variant-btn.active .variant-price {
-    color: #FFF;
+    color: #7C3225;
 }
 
 .variant-btn.active .variant-stock {
-    color: #FFF;
+    color: #7C3225;
     opacity: 0.9;
 }
 
