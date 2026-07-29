@@ -197,7 +197,7 @@ const CartPage = ({ cart, apiToken, onUpdateQuantity, onRemove, onClearCart = ()
                 const isInactive = !!item.isInactive;
 
                 return (
-                <div key={item.cartItemId} className={`cp-item ${(isOutOfStock || isInactive) ? 'oos-item' : ''}`}>
+                <div key={item.cartItemId || item.id} className={`cp-item ${(isOutOfStock || isInactive) ? 'oos-item' : ''}`}>
                   <div
                     className="cp-item-img"
                     onClick={() => onViewItem && onViewItem(item)}
@@ -231,14 +231,14 @@ const CartPage = ({ cart, apiToken, onUpdateQuantity, onRemove, onClearCart = ()
                     )}
                   </div>
                   <div className="cp-item-right">
-                    <button className="cp-remove-btn" onClick={() => onRemove(item.cartItemId)}>
+                    <button className="cp-remove-btn" onClick={() => onRemove(item.cartItemId || item.id)}>
                       <X size={13} /> REMOVE
                     </button>
                     {(!isOutOfStock && !isInactive) && (
                       <div className="cp-qty-row">
                         <button
                           className="cp-qty-btn"
-                          onClick={() => onUpdateQuantity(item.cartItemId, item.quantity - 1)}
+                          onClick={() => onUpdateQuantity(item.cartItemId || item.id, item.quantity - 1)}
                         >
                           <Minus size={14} />
                         </button>
@@ -251,7 +251,7 @@ const CartPage = ({ cart, apiToken, onUpdateQuantity, onRemove, onClearCart = ()
                               if (onShowToast) onShowToast(`Can't increase quantity — only ${maxStock} units available for this product.`, "error");
                               return;
                             }
-                            onUpdateQuantity(item.cartItemId, item.quantity + 1);
+                            onUpdateQuantity(item.cartItemId || item.id, item.quantity + 1);
                           }}
                           disabled={item.stockQuantity > 0 && item.quantity >= item.stockQuantity}
                           style={item.stockQuantity > 0 && item.quantity >= item.stockQuantity ? { opacity: 0.35, cursor: 'not-allowed' } : {}}

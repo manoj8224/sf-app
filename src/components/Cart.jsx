@@ -37,7 +37,7 @@ const Cart = ({ cart, onClose, onUpdateQuantity, onRemove }) => {
 
       <div className="cart-items">
         {cart.map((item) => (
-          <div key={item.cartItemId} className="cart-item">
+          <div key={item.cartItemId || item.id} className="cart-item">
             <div className="cart-item-image">
               <img src={item.img} alt={item.name} />
             </div>
@@ -59,7 +59,7 @@ const Cart = ({ cart, onClose, onUpdateQuantity, onRemove }) => {
                 <>
                   <button
                     className="quantity-btn"
-                    onClick={() => onUpdateQuantity(item.cartItemId, item.quantity - 1)}
+                    onClick={() => onUpdateQuantity(item.cartItemId || item.id, item.quantity - 1)}
                     disabled={item.quantity <= 1}
                   >
                     <Minus size={16} />
@@ -67,7 +67,7 @@ const Cart = ({ cart, onClose, onUpdateQuantity, onRemove }) => {
                   <span className="quantity">{item.quantity}</span>
                   <button
                     className="quantity-btn"
-                    onClick={() => onUpdateQuantity(item.cartItemId, item.quantity + 1)}
+                    onClick={() => onUpdateQuantity(item.cartItemId || item.id, item.quantity + 1)}
                   >
                     <Plus size={16} />
                   </button>
@@ -79,7 +79,7 @@ const Cart = ({ cart, onClose, onUpdateQuantity, onRemove }) => {
             <div className="cart-item-total">
               {(item.isInactive || item.availabilityStatus === 'OUT_OF_STOCK') ? '-' : `₹${item.price * item.quantity}`}
             </div>
-            <button className="remove-item-btn" onClick={() => onRemove(item.cartItemId)}>
+            <button className="remove-item-btn" onClick={() => onRemove(item.cartItemId || item.id)}>
               <X size={16} />
             </button>
           </div>

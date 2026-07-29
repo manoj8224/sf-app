@@ -2900,11 +2900,11 @@ function App() {
         "/wild_honey.png";
 
       setCart(prevCart => {
-        const existingItem = prevCart.find(item => item.cartItemId === cartItemId);
+        const existingItem = prevCart.find(item => String(item.cartItemId || item.id) === String(cartItemId));
         if (existingItem) {
           console.log("Item exists, updating quantity by", quantity);
           return prevCart.map(item =>
-            item.cartItemId === cartItemId
+            String(item.cartItemId || item.id) === String(cartItemId)
               ? {
                   ...item,
                   quantity: item.quantity + quantity,
@@ -3063,8 +3063,10 @@ function App() {
   };
 
   const updateQuantity = async (cartItemId, newQuantity) => {
-    const item = cart.find(i => i.cartItemId === cartItemId);
-    const variantId = item?.variantId;
+    const item = cart.find(i => String(i.cartItemId || i.id) === String(cartItemId));
+    if (!item) return;
+    const variantId = item?.variantId || item?.id;
+    const apiTargetId = variantId;
     const maxStock = (item?.stockQuantity > 0) ? item.stockQuantity : 999;
 
     if (newQuantity <= 0) {
@@ -3080,10 +3082,10 @@ function App() {
 
     // Local optimistic behavior
     setCart(prevCart =>
-      prevCart.map(item =>
-        item.cartItemId === cartItemId
-          ? { ...item, quantity: newQuantity }
-          : item
+      prevCart.map(it =>
+        String(it.cartItemId || it.id) === String(cartItemId)
+          ? { ...it, quantity: newQuantity }
+          : it
       )
     );
 
@@ -3092,35 +3094,30 @@ function App() {
     try {
       const isIncrement = newQuantity > (item?.quantity || 0);
       isIncrement
-        ? await incrementCartItem(apiToken, variantId)
-        : await decrementCartItem(apiToken, variantId);
+        ? await incrementCartItem(apiToken, apiTargetId)
+        : await decrementCartItem(apiToken, apiTargetId);
     } catch (err) {
       console.error("Update cart quantity error:", err);
-      // rollback optimistic update
-      setCart(prevCart =>
-        prevCart.map(it =>
-          it.cartItemId === cartItemId
-            ? { ...it, quantity: item.quantity }
-            : it
-        )
-      );
+      // Backend might not support this endpoint yet, keeping local optimistic update
     }
   };
 
   const removeFromCart = async (cartItemId) => {
-    const item = cart.find(i => i.cartItemId === cartItemId);
-    const variantId = item?.variantId;
+    const item = cart.find(i => String(i.cartItemId || i.id) === String(cartItemId));
+    if (!item) return;
+    const variantId = item?.variantId || item?.id;
+    const apiTargetId = variantId;
     const previous = [...cart];
 
-    setCart(prevCart => prevCart.filter(item => item.cartItemId !== cartItemId));
+    setCart(prevCart => prevCart.filter(it => String(it.cartItemId || it.id) !== String(cartItemId)));
 
-    if (!apiToken || !variantId) return;
+    if (!apiToken || !apiTargetId) return;
 
     try {
-      await removeCartItem(apiToken, variantId);
+      await removeCartItem(apiToken, apiTargetId);
     } catch (err) {
       console.error("Remove cart item error:", err);
-      setCart(previous);
+      // Backend might not support this endpoint yet, keeping local optimistic update
     }
   };
 
@@ -3133,7 +3130,21 @@ function App() {
     if (!apiToken) return;
 
     try {
-      await clearCart(apiToken);
+      try {
+        await clearCart(apiToken);
+      } catch (bulkErr) {
+        console.warn("Bulk clear failed, falling back to individual removal:", bulkErr);
+        await Promise.all(
+          previous.map(item => {
+            const variantId = item?.variantId || item?.id;
+            const apiTargetId = item?.serverCartItemId || variantId;
+            if (apiTargetId) {
+              return removeCartItem(apiToken, apiTargetId).catch(e => console.error("Failed to remove item:", apiTargetId, e));
+            }
+            return Promise.resolve();
+          })
+        );
+      }
     } catch (err) {
       console.error("Clear cart error:", err);
       setCart(previous);

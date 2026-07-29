@@ -17,7 +17,19 @@ const fetchJson = async (url, options = {}) => {
 	}
 
 	if (!res.ok) {
-		const error = new Error((data && data.message) || text || `HTTP ${res.status}`);
+		let errorMessage = data && data.message ? data.message : null;
+		
+		if (!errorMessage) {
+			if (typeof data === "string" && data.toLowerCase().includes("<html")) {
+				errorMessage = res.status === 401 
+					? "Your session has expired or you are unauthorized. Please log in again."
+					: `Server Error (${res.status})`;
+			} else {
+				errorMessage = text || `HTTP ${res.status}`;
+			}
+		}
+
+		const error = new Error(errorMessage);
 		error.response = { data, status: res.status };
 		throw error;
 	}
